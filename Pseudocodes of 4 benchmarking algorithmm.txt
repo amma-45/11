@@ -1,0 +1,137 @@
+Pseudocodes of Benchmarking Algorithms 
+Algorithm 1: Main Processes of CBSA
+Input: Orders set J, Batch capacity C
+Output: Batches set B, Total completion time C_max
+Begin
+01. B←∅, J_remaining←J
+02. C_pick←[0], C_sortpack←[0]
+03. start←0, systemState←"balanced"
+04. While J_remaining≠∅ Do
+05.      batch←∅
+06.      /* Control Mechanism: Select Seed Strategy */
+07.      If systemState="balanced" Then
+08.           /* Rule A: Minimize aisle coverage */
+09.           seed←arg⁡〖min⁡〗_(j∈J_remaining )∣Channels(j)∣
+10.      Else If systemState="picker_stagnation" Then
+11.           /* Rule B: Increase aisle coverage diversity */
+12.           minAisles←〖min⁡〗_(j∈J_remaining )∣Channels(j)∣
+13.           targetAisles←minAisles+1
+14.           seed←findOrderWithAisles(J_remaining,targetAisles)
+15.      End If
+16.      batch.add(seed)
+17.      J_remaining.remove(seed)
+18.      start←start+1
+19.      /* Additional Orders by Similarity */
+20.      While ∣batch∣<C And J_remaining≠∅ Do
+21.           candidate←arg⁡〖max⁡〗_(j∈J_remaining ) similarity(seed,j)
+22.           If similarity(seed,candidate)>0 Then
+23.                batch.add(candidate)
+24.                J_remaining.remove(candidate)
+25.           Else
+26.                Break
+27.           End If
+28.      End While
+29.      /* Time Calculation and System Update */
+30.      picktime←calculatePickTime(batch)
+31.      sorttime←calculateSortTime(batch)
+32.      UpdateTimes(picktime,sorttime,λ_1,λ_2,start,z)
+33.      systemState←updateSystemState()
+34.      B.add(batch)
+35. End While
+36. C_max←C_sortpack [-1]
+37. Return (B,C_max)
+End
+
+
+Algorithm 2: Main Processes of HGA
+Input: Orders set J, Batch capacity C
+Output: Optimal batches B_best, Minimum completion time C_max
+Begin
+01. For each instance Do
+02.      batches←seed_algorithm(orders)
+03.      population←initialize_population(batches)
+04.      For generation=1 To generations Do
+05.           parent←select_by_fitness(population)
+06.           If random()<cross_rate Then
+07.                offspring←crossover(parent)
+08.           Else
+09.                offspring←parent
+10.           End If
+11.           If random()<mutation_rate Then
+12.                offspring←mutate(offspring)
+13.           End If
+14.           population.add(offspring)
+15.      End For
+16.      B_best←best_solution(population)
+17.      C_max←fitness(B_best)
+18.      Return C_max
+19. End For
+End
+
+
+Algorithm 3: Main Processes of  GA
+Input: Orders set J, Batch capacity C
+Output: Optimal batches B_best, Completion time C_max
+Begin
+01. For each instance Do
+02.      batches←random_batching(orders)
+03.      population,population_fitness←initialize_population(batches)
+04.      generation←5
+05.      While generation≤50 Do
+06.           fitness_values←normalize_fitness(population_fitness)
+07.           selected_index←roulette_wheel_selection(fitness_values)
+08.           parent←population[selected_index]
+09.           crossover_point←random_integer(1,∣parent∣-1)
+10.           batch1←parent[0:crossover_point]
+11.           batch2←parent[crossover_point:]
+12.           If random()<0.01 Then
+13.                offspring←crossover(batch1,batch2)
+14.           Else
+15.                offspring←batch1+batch2
+16.           End If
+17.           If random()<0.09 Then
+18.                offspring←mutate(offspring)
+19.           End If
+20.           population.add(offspring)
+21.           C_sortpack,idleness,stagnation,ptime,stime←fitness(offspring)
+22.           population_fitness.add(C_sortpack [-1])
+23.           generation←generation+1
+24.      End While
+25.      best_index←argmin(population_fitness)
+26.      B_best←population[best_index]
+27.      C_sortpack,idleness,stagnation,ptime,stime←fitness(B_best)
+28.      Output C_sortpack [-1],idleness,stagnation,ptime,stime
+29. End For
+End
+
+Algorithm 4：Main Process of VNS 
+
+Input: Orders set J, Batch capacity C
+Output: Optimal batches B_best, Minimum completion time C_max
+Begin
+01. For each instance Do
+02.      /* Initial Solution by Random Batching */
+03.      batches←random_batching(orders)
+04.      currentSolution←batches
+05.      C_sortpack,idleness,stagnation,ptime,stime←fitness(currentSolution)
+06.      shortTermMinTime←C_sortpack [-1]
+07.      iter←0,iterMax←3
+08.      While iter<iterMax Do
+09.           /* Variable Neighborhood Descent */
+10.           C_sortpack,solution←VND(currentSolution)
+11.           If C_sortpack [-1]<shortTermMinTime Then
+12.                shortTermMinTime←C_sortpack [-1]
+13.                iter←0
+14.           Else
+15.                iter←iter+1
+16.           End If
+17.      End While
+18.      Output shortTermMinTime,idleness,stagnation,ptime,stime
+19. End For
+End
+
+
+
+
+
+
